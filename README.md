@@ -42,3 +42,7 @@ The Wiki uses a .woff file in combination with the .woff2 for this font, which t
 ## Disclaimer
 
 These scripts have been created with the help of AI, so I don't have to spend ages getting back into Python (which I only rarely use) and learning about font & image file libraries, however I have reviewed and tweaked the resulting code and made sure it works as intended!
+
+## License
+
+These scripts are available under the [MIT license](LICENSE)!
