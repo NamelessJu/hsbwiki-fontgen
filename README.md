@@ -26,22 +26,21 @@ Example: `python pack2ttf.py 104.zip -o Hypixel-SkyBlock.ttf --woff2`
 
 ### Minecraft default font
 ```
-python mcfont2ttf.py <path to Minecraft version>.jar -o <destination path.ttf> (--woff2)
+python mcfont2ttf.py <path to Minecraft version>.jar -o <destination path.ttf> (--woff/--woff2/--allFormats) (--bold)
 ```
-Minecraft version jar files can be found in `.minecraft/versions/<version>/`. Requires 1.13 or later (due to the font JSON file format).
+Minecraft version jar files can be found in `.minecraft/versions/<version>/`. Requires 1.13 or later (due to the font JSON file format).  
+`--bold` creates a bolded version of the font by tracing modified versions of each glyph, printed a second time, offset 1px to the right, and adding 1px to all glyph widths and spaces accordingly. This follows the exact ingame look of bold text.
 
-Example: `python mcfont2ttf.py 26.4.1.jar -o Minecraft.ttf --woff2`  
--> reads all font glyphs under the namespace "minecraft:default" from "26.4.1.jar" in the same directory and generates "Minecraft.ttf" & "Minecraft.woff2" from them
+Example: `python mcfont2ttf.py 26.4.1.jar -o Minecraft.ttf --allFormats`  
+-> reads all font glyphs under the namespace "minecraft:default" from "26.4.1.jar" in the same directory and generates "Minecraft.ttf", "Minecraft.woff" & "Minecraft.woff2" from them
 
 (Expects a `LICENSE-MINECRAFT` file in the same directory as the script to read the font license text from, which is included in this repo)
 
 This script additionally prints out the unicode ranges used in the generated font to be used in CSS font-family declarations.
 
-The Wiki uses a .woff file in combination with the .woff2 for this font, which this script doesn't generate. It can be created from the .ttf file using [FontForge](https://fontforge.org/en-US/) (FOSS).
-
 ## Disclaimer
 
-These scripts have been created with the help of AI, so I don't have to spend ages getting back into Python (which I only rarely use) and learning about font & image file libraries, however I have reviewed and tweaked the resulting code and made sure it works as intended!
+These scripts have been initially created with the help of AI, so I don't have to spend ages getting back into Python (which I only rarely use) and learning about font & image file libraries, however I have reviewed and tweaked the resulting code and made sure it works as intended!
 
 ## License
 

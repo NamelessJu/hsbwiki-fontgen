@@ -46,8 +46,12 @@ def resource(ident, folder, ext=""):
     return f"assets/{ns}/{folder}/{path}{ext}"
 
 
-def trace(pixels):
+def trace(pixels, bold):
     """Outline a set of (x, y) pixels (y up). Outer edges clockwise, holes reversed."""
+
+    if bold:
+        pixels = {(x + dx, y) for x, y in pixels for dx in (0, 1)}
+
     edges = {}
     for x, y in pixels:
         # Keep only the pixel sides that face an empty neighbour (filled side on the right).
@@ -140,7 +144,10 @@ def main():
     ap.add_argument("pack")
     ap.add_argument("-o", "--out", default="Minecraft.ttf")
     ap.add_argument("--font", default="minecraft:default")
+    ap.add_argument("--allFormats", action="store_true")
+    ap.add_argument("--woff", action="store_true")
     ap.add_argument("--woff2", action="store_true")
+    ap.add_argument("--bold", action="store_true")
     args = ap.parse_args()
 
     if not LICENSE_FILE.is_file():
@@ -160,7 +167,7 @@ def main():
         scale = PX * height / h  # units per texture pixel
         base = (ascent - height) * PX  # bottom of the sprite cell
         pen = TTGlyphPen(None)
-        for contour in trace(px):
+        for contour in trace(px, args.bold):
             pts = [(round(x * scale), round(y * scale + base)) for x, y in contour]
             pen.moveTo(pts[0])
             for pt in pts[1:]:
@@ -169,8 +176,8 @@ def main():
         order.append(name)
         cmap[cp] = name
         shapes[name] = pen.glyph()
-        # Minecraft advance: rightmost used pixel column, plus a 1px gap.
-        right = max(x for x, _ in px) + 1
+        # Minecraft advance: rightmost used pixel column, plus a 1px gap (+ another 1px if bold).
+        right = max(x for x, _ in px) + 1 + (1 if args.bold else 0)
         metrics[name] = ((int(right * height / h + 0.5) + 1) * PX, round(min(x for x, _ in px) * scale))
 
     if 0x20 in spaces:
@@ -181,7 +188,7 @@ def main():
             order.append(name)
             cmap[cp] = name
             shapes[name] = TTGlyphPen(None).glyph()
-            metrics[name] = (round(advance * PX), 0)
+            metrics[name] = (PX * (5 if args.bold else 4), 0) # exact width of spaces in-game
 
     fb = FontBuilder(EM, isTTF=True)
     fb.setupGlyphOrder(order)
@@ -216,7 +223,12 @@ def main():
 
     print("CSS unicode-range:", css_ranges(cmap))
 
-    if args.woff2:
+    if args.woff or args.allFormats:
+        fb.font.flavor = "woff"
+        out = str(Path(args.out).with_suffix(".woff"))
+        fb.font.save(out)
+        print("wrote", out)
+    if args.woff2 or args.allFormats:
         fb.font.flavor = "woff2"
         out = str(Path(args.out).with_suffix(".woff2"))
         fb.font.save(out)
